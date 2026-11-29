@@ -14,32 +14,37 @@
 
 ## 依赖
 
-1. **WorkBuddy** 桌面客户端，并安装 **ego-browser** 技能（浏览器自动化能力）。
-2. 抖音网页版已登录（eco-browser 使用的浏览器配置中）。
-3. Node.js（WorkBuddy 自带）和 Bash。
+1. **WorkBuddy 桌面客户端**（本 Skill 的运行环境）。
+2. **egolite 浏览器**：浏览器自动化运行时，本 Skill 的所有采集动作都通过它完成。可通过 agent 安装（见下方安装步骤），确保已安装并能正常启动。
+3. **ego-browser 技能**：egolite 浏览器的 agent 调用能力，同上由 agent 一并安装。
+4. **抖音网页版已登录**：在 egolite 浏览器中登录目标抖音账号，采集的是该账号的收藏列表。
+
+> 💡 推荐模型：当前在 **WorkBuddy 上使用 Hy4 模型**时效果比较稳定；其他 agent 工具和大模型（不同客户端、不同模型）表现**有待考量**，可能需要根据实际输出微调脚本或指令。
 
 ## 安装
 
-把本仓库克隆到 WorkBuddy 的用户级技能目录：
+在 WorkBuddy 对话框里直接对 agent 说：
+
+> 安装这个 skill：https://github.com/mindfulnesstack/douyin-collection-skill
+
+agent 会自动完成：克隆仓库到用户级技能目录、准备配置文件。同时确认 egolite 浏览器与 ego-browser 技能已安装（若未安装，可接着对 agent 说「安装 egolite 浏览器 / ego-browser 技能」，或在设置里开启浏览器控制能力）。
+
+安装完成后，在 egolite 浏览器中登录你的抖音账号，并把 `assets/auto-config.json` 里的 `outputRoot` 改成你希望保存结果的目录（默认 `~/douyin-favorites`）。
+
+<details>
+<summary>手动安装（进阶，供无 agent 场景参考）</summary>
 
 ```bash
 git clone https://github.com/mindfulnesstack/douyin-collection-skill.git \
   ~/.workbuddy/skills/douyin-favorite-extractor
-```
-
-如果克隆到了别的位置，设置环境变量告诉脚本：
-
-```bash
-export DOUYIN_SKILL_DIR="/你的/路径/douyin-favorite-extractor"
-```
-
-准备配置文件：
-
-```bash
 cd ~/.workbuddy/skills/douyin-favorite-extractor/assets
 cp auto-config.example.json auto-config.json
 # 编辑 auto-config.json，至少把 outputRoot 改成你想保存结果的目录
 ```
+
+若克隆到非默认位置，设置 `DOUYIN_SKILL_DIR` 环境变量指向该目录即可。
+
+</details>
 
 `auto-config.json` 字段说明：
 
@@ -54,36 +59,45 @@ cp auto-config.example.json auto-config.json
 
 ## 使用
 
-### 方式 A：自动批处理（整理当前收藏列表）
+直接用自然语言跟 agent 说即可，不需要手动敲命令。
 
-修改 `assets/auto-config.json` 的 `count` 为想要的数量，然后执行：
+**整理收藏列表**：
+
+> 整理 30 条抖音收藏视频
+
+> 继续整理 20 条抖音收藏
+
+**大批量分批**（超过 15 条时 agent 会自动按每批 10 条分批、后台执行）：
+
+> 整理 100 条抖音收藏，每 10 条一批
+
+**只整理图文 / 只整理视频**：
+
+> 只整理图文类的抖音收藏
+
+**按指定视频 ID 整理**：
+
+> 整理这几个抖音视频：<视频ID列表>
+
+agent 加载本 Skill 后会自动调用对应脚本，完成：读收藏列表 → 跳过已整理项 → 逐条采集（AI 总结 / 图文详情全文 + 截图 + 短链）→ 保存文档 → 取消收藏 → 写失败记录。你只需在结束时查看 agent 汇报的结果和输出目录。
+
+<details>
+<summary>手动调用脚本（进阶，供调试参考）</summary>
 
 ```bash
+# 自动批处理
 ego-browser nodejs < "$DOUYIN_SKILL_DIR/scripts/auto_batch.mjs"
-# 若未设 DOUYIN_SKILL_DIR，把 $DOUYIN_SKILL_DIR 换成 ~/.workbuddy/skills/douyin-favorite-extractor
-```
 
-脚本自动完成：读收藏列表 → 跳过已整理项 → 逐条采集 → 保存文档与截图 → 取消收藏 → 写失败记录。
-
-### 方式 A2：大批量分批（推荐 >15 条）
-
-```bash
-bash "$DOUYIN_SKILL_DIR/scripts/batch_run_all.sh" <总条数> <批大小> [日志名]
-# 例：整理 100 条，每批 10 条
+# 大批量分批（例：100 条、每批 10 条）
 bash "$DOUYIN_SKILL_DIR/scripts/batch_run_all.sh" 100 10
-```
 
-建议后台执行（100 条约 40 分钟），日志会写到输出目录。
-
-### 方式 B：按指定视频 ID 整理
-
-复制 `assets/batch-config.example.json` 为 `assets/batch-config.json`，填入视频 ID 和文件夹名，然后：
-
-```bash
+# 按指定 ID 批处理（先填好 batch-config.json）
 ego-browser nodejs < "$DOUYIN_SKILL_DIR/scripts/extract_batch.mjs"
 ```
 
-在 WorkBuddy 里，你也可以直接对助手说「整理 N 条抖音收藏」「继续整理抖音收藏」，助手加载本 Skill 后会自动调用以上脚本。
+> `$DOUYIN_SKILL_DIR` 默认为 `~/.workbuddy/skills/douyin-favorite-extractor`；未设置环境变量时直接用该默认路径。大批量建议后台执行（100 条约 40 分钟），日志写到输出目录。
+
+</details>
 
 ## 输出结构
 
