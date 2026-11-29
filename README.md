@@ -15,11 +15,11 @@
 ## 依赖
 
 1. **WorkBuddy 桌面客户端**（本 Skill 的运行环境）。
-2. **egolite 浏览器**：浏览器自动化运行时，本 Skill 的所有采集动作都通过它完成。可通过 agent 安装（见下方安装步骤），确保已安装并能正常启动。
-3. **ego-browser 技能**：egolite 浏览器的 agent 调用能力，同上由 agent 一并安装。
-4. **抖音网页版已登录**：在 egolite 浏览器中登录目标抖音账号，采集的是该账号的收藏列表。
+2. **ego lite 浏览器**：需要你**手动安装**：<https://lite.ego.app/>。安装后把原浏览器的配置（登录态、Cookie 等）导入 ego lite，即可无缝沿用原浏览器环境。本 Skill 的所有采集动作都通过它完成，agent 无法替你完成浏览器安装。
+3. **ego-browser 技能**：ego lite 浏览器的 agent 调用能力，可由 agent 安装/确认。
+4. **抖音网页版已登录**：在 ego lite 浏览器中登录目标抖音账号（导入原浏览器配置后通常已登录），采集的是该账号的收藏列表。
 
-> 💡 推荐模型：当前在 **WorkBuddy 上使用 Hy4 模型**时效果比较稳定；其他 agent 工具和大模型（不同客户端、不同模型）表现**有待考量**，可能需要根据实际输出微调脚本或指令。
+> 💡 推荐模型：当前在 **WorkBuddy 上使用 Hy4 Flash 模型**时效果比较稳定；其他 agent 工具和大模型（不同客户端、不同模型）表现**有待考量**，可能需要根据实际输出微调脚本或指令。
 
 ## 安装
 
@@ -27,9 +27,9 @@
 
 > 安装这个 skill：https://github.com/mindfulnesstack/douyin-collection-skill
 
-agent 会自动完成：克隆仓库到用户级技能目录、准备配置文件。同时确认 egolite 浏览器与 ego-browser 技能已安装（若未安装，可接着对 agent 说「安装 egolite 浏览器 / ego-browser 技能」，或在设置里开启浏览器控制能力）。
+agent 会自动完成：克隆仓库到用户级技能目录、准备配置文件，并确认 ego-browser 技能可用（若未安装，可接着对 agent 说「安装 ego-browser 技能」，或在设置里开启浏览器控制能力）。
 
-安装完成后，在 egolite 浏览器中登录你的抖音账号，并把 `assets/auto-config.json` 里的 `outputRoot` 改成你希望保存结果的目录（默认 `~/douyin-favorites`）。
+**ego lite 浏览器需要你手动安装**：打开 <https://lite.ego.app/> 下载并安装，然后把原浏览器的配置导入进去，即可无缝沿用原浏览器环境（含抖音登录态）。安装完成后，把 `assets/auto-config.json` 里的 `outputRoot` 改成你希望保存结果的目录（默认 `~/douyin-favorites`）；若导入后抖音仍未登录，在 ego lite 浏览器中登录目标账号。
 
 <details>
 <summary>手动安装（进阶，供无 agent 场景参考）</summary>
