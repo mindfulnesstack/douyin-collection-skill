@@ -1,0 +1,12 @@
+{
+  "spaceName": "抖音收藏批量提取",
+  "outputRoot": "~/douyin-favorites",
+  "videos": [
+    {
+      "id": "替换为真实视频ID",
+      "folder": "示例视频主题_后6位",
+      "title": "示例视频标题",
+      "category": "示例分类"
+    }
+  ]
+}

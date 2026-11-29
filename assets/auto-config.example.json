@@ -1,0 +1,8 @@
+{
+  "count": 10,
+  "outputRoot": "~/douyin-favorites",
+  "spaceName": "抖音自动批处理",
+  "maxRetries": 2,
+  "skipIds": [],
+  "onlyKind": ""
+}

@@ -1,0 +1,15 @@
+# 真实配置（含个人路径/数据），只提交 .example 模板
+assets/auto-config.json
+assets/batch-config.json
+
+# 输出产物
+douyin-favorites/
+*.log
+处理失败记录.md
+skip-ids.txt
+
+# 备份与临时文件
+*.bak
+*.bak2
+*.tmp
+.DS_Store
