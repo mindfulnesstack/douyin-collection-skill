@@ -8,9 +8,18 @@
 # 定位脚本所在目录（本文件由 bash 直接执行，BASH_SOURCE 有效）
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_DIR="${DOUYIN_SKILL_DIR:-$(cd "$SELF_DIR/.." && pwd)}"
-CONFIG="$SKILL_DIR/assets/auto-config.json"
+# Git Bash 下把 /e/... 转成 Windows 可识别的 E:/...，供 node require 使用
+if command -v cygpath >/dev/null 2>&1; then
+  SKILL_DIR="$(cygpath -m "$SKILL_DIR")"
+fi
+export DOUYIN_SKILL_DIR="$SKILL_DIR"
+CONFIG="$SKILL_DIR/templates/auto-config.json"
 SCRIPT="$SKILL_DIR/scripts/auto_batch.mjs"
-ROOT=$(node -e "const c=require('$CONFIG');const os=require('os'),path=require('path');let r=String(c.outputRoot||'');if(r.startsWith('~'))r=path.join(os.homedir(),r.slice(1).replace(/^[\/\\\\]/,''));process.stdout.write(r.replace(/[\/\\\\]$/,''))")
+if [ ! -f "$CONFIG" ]; then
+  echo "缺少配置文件：$CONFIG（可从 templates/auto-config.example.json 复制并填写 outputRoot）" >&2
+  exit 1
+fi
+ROOT=$(node -e "const c=require(process.argv[1]);const os=require('os'),path=require('path');let r=String(c.outputRoot||'');if(r.startsWith('~'))r=path.join(os.homedir(),r.slice(1).replace(/^[\/\\\\]/,''));process.stdout.write(r.replace(/[\/\\\\]$/,''))" "$CONFIG")
 TOTAL=${1:-100}
 BATCH=${2:-10}
 LOGNAME=${3:-"batch_$(date +%Y%m%d_%H%M%S)"}

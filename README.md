@@ -29,7 +29,7 @@
 
 agent 会自动完成：克隆仓库到用户级技能目录、准备配置文件，并确认 ego-browser 技能可用（若未安装，可接着对 agent 说「安装 ego-browser 技能」，或在设置里开启浏览器控制能力）。
 
-**ego lite 浏览器需要你手动安装**：打开 <https://lite.ego.app/> 下载并安装，然后把原浏览器的配置导入进去，即可无缝沿用原浏览器环境（含抖音登录态）。安装完成后，把 `assets/auto-config.json` 里的 `outputRoot` 改成你希望保存结果的目录（默认 `~/douyin-favorites`）；若导入后抖音仍未登录，在 ego lite 浏览器中登录目标账号。
+**ego lite 浏览器需要你手动安装**：打开 <https://lite.ego.app/> 下载并安装，然后把原浏览器的配置导入进去，即可无缝沿用原浏览器环境（含抖音登录态）。安装完成后，把 `templates/auto-config.json` 里的 `outputRoot` 改成你希望保存结果的目录（默认 `~/douyin-favorites`）；若导入后抖音仍未登录，在 ego lite 浏览器中登录目标账号。
 
 <details>
 <summary>手动安装（进阶，供无 agent 场景参考）</summary>
@@ -37,16 +37,16 @@ agent 会自动完成：克隆仓库到用户级技能目录、准备配置文�
 ```bash
 git clone https://github.com/mindfulnesstack/douyin-collection-skill.git \
   ~/.workbuddy/skills/douyin-favorite-extractor
-cd ~/.workbuddy/skills/douyin-favorite-extractor/assets
-cp auto-config.example.json auto-config.json
+cd ~/.workbuddy/skills/douyin-favorite-extractor/templates
+# 已自带默认 auto-config.json；如需重置可 cp auto-config.example.json auto-config.json
 # 编辑 auto-config.json，至少把 outputRoot 改成你想保存结果的目录
 ```
 
-若克隆到非默认位置，设置 `DOUYIN_SKILL_DIR` 环境变量指向该目录即可。
+若克隆到非默认位置，设置 `DOUYIN_SKILL_DIR` 环境变量指向该目录即可；用 `batch_run_all.sh` 时会自动导出该变量。
 
 </details>
 
-`auto-config.json` 字段说明：
+`templates/auto-config.json` 字段说明：
 
 | 字段 | 说明 |
 |------|------|
@@ -128,15 +128,21 @@ Markdown 文档含作者、分类、标签、分享链接、原链接、记录�
 
 ```
 douyin-collection-skill/
-├── SKILL.md                       # WorkBuddy Skill 定义与执行流程
+├── SKILL.md                       # WorkBuddy Skill 定义（含市场 frontmatter 与执行流程）
 ├── scripts/
 │   ├── auto_batch.mjs             # 核心：读列表 + 逐条提取（视频/图文）
 │   ├── batch_run_all.sh           # 大批量批处理器
 │   └── extract_batch.mjs          # 按指定 ID 列表批处理
-└── assets/
-    ├── auto-config.example.json   # 方式 A 配置模板
-    └── batch-config.example.json  # 方式 B 配置模板
+├── templates/
+│   ├── auto-config.json           # 方式 A 默认运行时配置（已自带，改 outputRoot 即可）
+│   ├── auto-config.example.json   # 方式 A 配置模板
+│   └── batch-config.example.json  # 方式 B 配置模板
+└── references/
+    ├── configuration.md           # 配置字段、页面选择器、Markdown 模板与校验命令
+    └── troubleshooting.md         # 稳定性设计、故障排查与版本记录
 ```
+
+> 提交 WorkBuddy 技能市场时，将 `douyin-favorite-extractor/` 目录（顶层目录名与 `SKILL.md` 中的 `name` 一致，仅含 `SKILL.md`、`scripts/`、`templates/`、`references/`）打包为 zip 上传即可。
 
 ## License
 

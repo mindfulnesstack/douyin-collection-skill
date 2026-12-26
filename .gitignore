@@ -1,6 +1,6 @@
-# 真实配置（含个人路径/数据），只提交 .example 模板
-assets/auto-config.json
-assets/batch-config.json
+# 方式 B 真实配置（含个人视频清单），只提交 .example 模板
+templates/batch-config.json
+# 方式 A 默认配置 templates/auto-config.json 仅含 ~/douyin-favorites，可提交
 
 # 输出产物
 douyin-favorites/

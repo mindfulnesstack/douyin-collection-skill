@@ -7,14 +7,14 @@ const path = await import("node:path");
 const SKILL_DIR =
   process.env.DOUYIN_SKILL_DIR ||
   path.join(os.homedir(), ".workbuddy", "skills", "douyin-favorite-extractor");
-const CONFIG_PATH = path.join(SKILL_DIR, "assets", "batch-config.json");
+const CONFIG_PATH = path.join(SKILL_DIR, "templates", "batch-config.json");
 
 let config;
 try {
   config = JSON.parse(await fs.readFile(CONFIG_PATH, "utf8"));
 } catch (e) {
   throw new Error(
-    `读取配置失败：${CONFIG_PATH}\n请先复制 assets/batch-config.example.json 为 assets/batch-config.json 并填写。`,
+    `读取配置失败：${CONFIG_PATH}\n请先复制 templates/batch-config.example.json 为 templates/batch-config.json 并填写，同时导出 DOUYIN_SKILL_DIR 指向本技能安装目录。`,
   );
 }
 

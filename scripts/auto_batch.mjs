@@ -1,8 +1,8 @@
 // 抖音收藏视频/图文自动批处理：清理残留空间 → 读列表 → 提取（截图局部重试）→ 失败重试，一次完成。
 // 用法：ego-browser nodejs < .../auto_batch.mjs
-// 配置：assets/auto-config.json（count / outputRoot / spaceName / maxRetries / skipIds / onlyKind）
+// 配置：templates/auto-config.json（count / outputRoot / spaceName / maxRetries / skipIds / onlyKind）
 // 说明：通过 stdin 执行时 __dirname 无效，配置路径由 DOUYIN_SKILL_DIR 环境变量指定，
-//       默认 ~/.workbuddy/skills/douyin-favorite-extractor（即本仓库克隆到技能目录后的位置）。
+//       默认 ~/.workbuddy/skills/douyin-favorite-extractor；从技能市场安装到其他目录时请先导出该变量。
 // v2 优化：1) 启动清理同名残留 agent 空间，避免复用坏空间导致连锁截图超时；
 //         2) 截图局部重试 + 导航稳定等待，避免整条视频因单次截图失败全盘重来；
 //         3) 错误详情截断，输出紧凑；4) 大批量用 batch_run_all.sh 分批。
@@ -15,13 +15,13 @@ import path from "node:path";
 const SKILL_DIR =
   process.env.DOUYIN_SKILL_DIR ||
   path.join(os.homedir(), ".workbuddy", "skills", "douyin-favorite-extractor");
-const CONFIG_PATH = path.join(SKILL_DIR, "assets", "auto-config.json");
+const CONFIG_PATH = path.join(SKILL_DIR, "templates", "auto-config.json");
 let cfg;
 try {
   cfg = JSON.parse(await fs.readFile(CONFIG_PATH, "utf8"));
 } catch (e) {
   throw new Error(
-    `读取配置失败：${CONFIG_PATH}\n请先复制 assets/auto-config.example.json 为 assets/auto-config.json 并填写（或设置 DOUYIN_SKILL_DIR 指向本仓库目录）。`,
+    `读取配置失败：${CONFIG_PATH}\n请先确认 templates/auto-config.json 存在（可从 templates/auto-config.example.json 复制），并导出 DOUYIN_SKILL_DIR 指向本技能安装目录。`,
   );
 }
 // 输出根目录：建议填绝对路径；支持 ~ 开头自动展开为用户主目录
